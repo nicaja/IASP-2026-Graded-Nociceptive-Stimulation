@@ -1,57 +1,51 @@
-# IASP 2026: Graded Nociceptive Stimulation Across S1, PFC and ACC
+# Graded Nociceptive Stimulation Across S1, PFC and ACC
+
+Nickolaj Ajay Atchuthan, Christian Kruse Pedersen, Winnie Jensen and Suzan Meijs · Center for Neuroplasticity and Pain, Aalborg University
+
+IASP 2026 World Congress on Pain, Bangkok (Poster 105, abstract 10418) · [Interactive page](https://nicaja.github.io/IASP-2026-Graded-Nociceptive-Stimulation/) · [Poster (PDF)](docs/poster.pdf) · [PhD project](https://vbn.aau.dk/en/projects/p%C3%A5-overfladen-og-i-dybden-karakterisering-og-afkodning-af-kortika/)
 
 [![Each animal's waveforms at 2× and 20× motor threshold and its change in total, evoked and induced power](docs/figures/each-animal.gif)](https://nicaja.github.io/IASP-2026-Graded-Nociceptive-Stimulation/)
 
-*One animal at a time: its waveforms at 2× and 20× motor threshold (MT) and its power ratio, one dot per animal.*
+*Each animal's waveforms at 2× and 20× motor threshold (MT) alongside its total, evoked and induced power ratios.*
 
-Code and results for poster 105 (abstract 10418) at the IASP 2026 World Congress on Pain, Bangkok, and for the accompanying article (in preparation). The study is part of the PhD project [At the Surface and Below](https://vbn.aau.dk/en/projects/p%C3%A5-overfladen-og-i-dybden-karakterisering-og-afkodning-af-kortika/).
+This repository contains the analysis code, summary results and interactive figures for Poster 105 at IASP 2026 and the accompanying manuscript (in preparation).
 
-[Interactive page](https://nicaja.github.io/IASP-2026-Graded-Nociceptive-Stimulation/) · [Poster (PDF)](docs/poster.pdf)
+## Overview
 
-Nickolaj Ajay Atchuthan, Christian Kruse Pedersen, Winnie Jensen and Suzan Meijs. *Temporal and Spectral Signatures of Graded Nociceptive Stimulation Across S1, PFC, and ACC in a Large-Animal Intracranial Model.* Center for Neuroplasticity and Pain, Aalborg University.
+We recorded simultaneously from primary somatosensory cortex (S1), prefrontal cortex (PFC) and anterior cingulate cortex (ACC) in 18 anaesthetised pigs while stimulating the ulnar nerve at 2×, 10× and 20× MT.
 
-## What we found
+- Evoked (phase-locked) power was higher at 10× and 20× than at 2× MT in all three regions (1.25× in S1 and PFC, and 1.75× in ACC at 20× MT).
+- No broad total- or induced-power contrast survived Holm correction.
+- Corrected time–frequency maps showed localised total-power differences in S1 and ACC within ~160 ms of stimulation.
 
-Pain lacks an objective measure, and much of what is known about how the brain processes nociceptive input comes from rodents or from non-invasive recordings in humans. The pig, with a large, gyrencephalic brain closer to the human brain, offers a translational bridge in which the cortex can be recorded directly. We recorded from the primary somatosensory cortex (S1), prefrontal cortex (PFC) and anterior cingulate cortex (ACC) simultaneously in 18 anaesthetised pigs while stimulating the ulnar nerve at 2, 10 and 20 times motor threshold.
-
-- Evoked (phase-locked) power was higher at 10× and 20× than at 2× MT in all three regions. At 20× MT it was 1.25 times the 2× MT value in S1 and PFC and 1.75 times in ACC.
-- No total- or induced-power contrast survived correction.
-- Corrected time–frequency maps showed total-power differences in S1 and ACC within about 160 ms of stimulation.
-
-Separating the response components revealed intensity effects that a broad power average did not.
+Separating phase-locked and non-phase-locked components revealed intensity effects that a broad power average missed.
 
 ![Total, evoked and induced power ratios for every region and contrast](docs/figures/poster-fig3-power-components.svg)
 
-*Fig. 3 of the poster: power ratios between intensities with 95% confidence intervals. Circles: total power; squares: evoked; triangles: induced. Filled markers with an asterisk are significant after Holm correction.*
+*Poster Fig. 3: power ratios with 95% confidence intervals (circles: total, squares: evoked, triangles: induced; filled markers with asterisks survive Holm correction).*
 
-## Code
+## Repository layout
 
-| Path | What it holds |
+| Path | Contents |
 |---|---|
-| `config.toml` | Every analysis parameter |
-| `src/gradedstim/` | The analysis: power features, mixed models, time–frequency maps, aperiodic fits, correlations, figures and tables |
-| `results/` | All numbers behind the figures and tables ([guide](results/README.md)) |
-| `docs/` | The interactive page, the poster and its figures |
-| `preprocessing/` | How the cleaned epochs were made from the BIDS recordings |
+| `config.toml` | Analysis parameters |
+| `src/gradedstim/` | Power features, mixed models, time–frequency maps, aperiodic fits, figures and tables |
+| `results/` | Numbers behind all figures and tables ([guide](results/README.md)) |
+| `docs/` | Interactive page, poster PDF and figures |
+| `preprocessing/` | Scripts used to build cleaned epochs from BIDS recordings |
 
-## Running it
+## Running the code
 
+```sh
+pip install -e .          # or: uv sync (exact environment in uv.lock)
+python -m gradedstim figures                     # rebuild article figures from results/
+python -m gradedstim page                        # rebuild interactive page data and GIF
+python -m gradedstim features --epochs <folder>  # ~30 min on 6 cores
+python -m gradedstim statistics                  # ~10 min
 ```
-pip install -e .          # or: uv sync (exact versions in uv.lock)
-python -m gradedstim figures                     # the article's figures from results/ (no recordings needed)
-python -m gradedstim page                        # data for the interactive page and the GIF
-python -m gradedstim features --epochs <cleaned epochs folder>
-python -m gradedstim statistics
-```
 
-Python 3.12 with the package versions pinned in `pyproject.toml`. `features` takes about 30 minutes on 6 cores and `statistics` about 10.
+Built on Python 3.12 with pinned versions in `pyproject.toml`. A clean rerun matched every Holm decision, corrected map and supplementary table reported in the manuscript ([verification notes](results/README.md#checks-against-the-reported-run)).
 
-Before release, the code was rerun on the same data: every Holm decision, corrected map and supplementary table matched the run reported in the article ([details](results/README.md#checks-against-the-reported-run)). The article's figures and tables will be added once it is published.
+## Data and license
 
-## Data
-
-The BIDS-formatted recordings are being prepared for release as a separate dataset publication. Until then they are available on reasonable request from the first author ([atchuthan.com](https://atchuthan.com)).
-
-## License
-
-MIT
+The BIDS recordings are being prepared for a separate dataset release and are available on reasonable request ([atchuthan.com](https://atchuthan.com)). Code is released under the MIT licence.
